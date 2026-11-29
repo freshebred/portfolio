@@ -20,14 +20,14 @@
   "hero": {
     "greeting": "Hey there!",
     "bio": "Hello, my name is Nam. I am a self-taught website programmer (kind of) from Vietnam since 2019. I am good at Node.js, JavaScript, AI prompting, deploying web apps, cPanel, and much more. I am currently leaning about Microsoft Azure, game making, and other creative multimedia art!",
-    "image": "https://portfolio.hgphnm.com/assets/IMG_0595.jpg"
+    "image": "assets/IMG_3644_da9af8.jpeg"
   },
   "projects": [
     {
       "title": "Infinity Bot AutoMod Dashboard",
       "fontStyle": "stretched",
       "description": "A simplified Discord AutoModeration dashboard built with extra features while maintaining integrity.",
-      "image": "https://hgphnm.com/storage/background.png",
+      "image": "assets/background_30b3ca.png",
       "link": "https://infinitybot.uk",
       "techStack": [
         "javascript",
@@ -39,21 +39,9 @@
         "google-analytics",
         "google-seo"
       ],
-      "customer_feedback":"Very good service, always fast delivery and for a very good price, and the end product is amazing! Very takes initiative and always has ideas and solutions. I recommend Bred as your developer!",
+      "customer_feedback": "Very good service, always fast delivery and for a very good price, and the end product is amazing! Very takes initiative and always has ideas and solutions. I recommend Bred as your developer!",
       "customer_name": "Castel - InfinityBot's creator",
       "maintained": true
-    },
-    {
-      "title": "Tutor app",
-      "fontStyle": "stretched",
-      "description": "A similar portfolio page but for my tutoring (for free)",
-      "image": "https://portfolio.hgphnm.com/assets/tutor.png",
-      "link": "https://hgphnm.framer.website/",
-      "techStack": [
-        "framer",
-        "google-analytics"
-      ],
-      "maintained": false
     },
     {
       "title": "Tmr homeCafe E-Commerce",
@@ -77,44 +65,37 @@
       "fontStyle": "8-bit",
       "description": "A funny app with a long domain I made for fun",
       "image": "https://portfolio.hgphnm.com/assets/void.png",
-      "link": "https://iheardhavingalongdomainislikereallycoolsoyeah.work",
-      "techStack": [
-        "socket.io",
-        "html",
-        "css",
-        "javascript",
-        "json",
-        "nodejs"
-      ],
+      "link": "https://iheardhavingalongdomainislikereallycoolsoyeah.top",
+      "techStack": ["socket.io", "html", "css", "javascript", "json", "nodejs","bredkey"],
       "maintained": true
     },
     {
-      "title": "TagIt Digital NFC Bussiness Card",
+      "title": "Ngo Gia Long Company Portfolio",
       "fontStyle": "stretched",
-      "description": "Digitallized Bussiness card using NFC technology. Tap with NFC-supported devices to share your identity immediately.",
-      "image": "https://portfolio.hgphnm.com/assets/nfc2.png",
-      "link": "https://nfc.freshebred.page",
-      "techStack": [
-        "html",
-        "css",
-        "javascript",
-        "mongodb",
-        "nodejs"
-      ],
-      "maintained": true
+      "description": "A portfolio for Ngo Gia Long Design & Build Company.",
+      "image": "assets/IMG_3645_66c7b8.jpeg",
+      "link": "https://ngogialong.company",
+      "techStack": ["html", "css", "javascript", "google-seo"],
+      "maintained": true,
+      "customer_name": "Phong - CEO of Ngo Gia Long Company"
+    },
+    {
+      "title": "Long's Vietnamese Kitchen portfolio",
+      "fontStyle": "stretched",
+      "description": "A polished portfolio for Long's Vietnamese Kitchen, partnering with the owner.",
+      "image": "assets/longkitchen.png",
+      "link": "https://longsvietnamesekitchen.com",
+      "techStack": ["html", "css", "javascript", "google-seo", "bredkey"],
+      "maintained": true,
+      "customer_name": "Undisclosed"
     },
     {
       "title": "The portfolio",
       "fontStyle": "stretched",
       "description": "A portfolio. New and improved.",
-      "image": "https://portfolio.hgphnm.com/assets/portfolio.png",
+      "image": "assets/IMG_3646_ad9cdb.jpeg",
       "link": "https://portfolio.hgphnm.com",
-      "techStack": [
-        "html",
-        "css",
-        "javascript",
-        "json"
-      ],
+      "techStack": ["html", "css", "javascript", "json"],
       "maintained": true
     }
   ],
@@ -135,38 +116,44 @@
     "timeline": [
       {
         "date": "November 2019",
-        "title": "A new adventure reveals",
+        "title": "A new adventure unveils",
         "description": "I was curious of how the heck websites even work, is there a guy typing everything out in a google doc and then post it? how does content even get to my computer?? what even is code????",
         "image": "https://portfolio.hgphnm.com/assets/journey1.jpg"
       },
       {
         "date": "March 2020",
-        "title": "Aha, seems easy enough",
-        "description": "Well I had a rough programming start... I didn't have a computer back then and so I gotta self learn from w3schools, it was a total mess because I wasn't naturally smart at logics either!",
+        "title": "Seems easy enough...",
+        "description": "Well I had a rough programming start... I didn't have a computer back then and so I gotta self learn from w3schools, it was a total mess because I wasn't naturally smart at logics either.",
         "image": "https://portfolio.hgphnm.com/assets/journey2.jpg"
       },
       {
         "date": "October 2022",
         "title": "My first coding prize!?",
-        "description": "I joined a small coding competition at my english school, it was nothing much really, just making a lucky wheel and rig it using math haha.",
+        "description": "I joined a small coding competition at my english school, it was nothing much really, just making a lucky wheel and rig it using code.",
         "image": "https://portfolio.hgphnm.com/assets/journey3.jpg"
       },
       {
         "date": "July 2024",
         "title": "Branding my way",
-        "description": "I finally got my very first domain, this is literally when I start trying hard, I stayed up past midnight researching and coding my first portfolio (it was horrible).",
+        "description": "I finally got my very first domain, this is literally when I started trying hard, I stayed up past midnight researching and coding my first portfolio (it was horrible).",
         "image": "https://portfolio.hgphnm.com/assets/journey4.jpg"
       },
       {
-        "date": "August 2025",
-        "title": "I am a responsible son",
-        "description": "Through Discord, I finally had my first client, at 16!",
-        "image": "https://portfolio.hgphnm.com/assets/journey5.png"
+        "date": "April 2025",
+        "title": "The AI Era",
+        "description": "This year was full of surprise. AI was starting to gain more and more popularity, and the very first thing that strikes me is that AI can now make websites better than I do, a total heartbreak for my 6 years of learning. But, new era comes with new ways to master it, and you have to agree that from this point on, AI will be present in almost everything, I have to learn how to master it before it overgrows me...",
+        "image": "assets/IMG_3175_09b949.png"
+      },
+      {
+        "date": "July 2025",
+        "title": "Vibe code...",
+        "description": "Before you throw rocks at me, look at the trend. It is researched that, when internet was first introduced, people called it witchcraft and threw shades at it. But now it has been integrated into everything, even... mirrors... I predict the same thing is happening with AI. While generative AI replacing art is being boycott due to philosophical and ethical issues, I find that using AI for coding is simply enhancing the workflow, as long as you do the thinking and not just do \"Create website for client 1, make no mistake\".",
+        "image": "assets/Untitled_design_11_2d0906.png"
       },
       {
         "date": "dynamic",
         "title": "Another chapter",
-        "description": "Guess what? It is now {{YEARS_SINCE_START}} years since I started coding! I'm proud, my mom's proud, you should be proud of me too (or else I'll be sad).",
+        "description": "Guess what? It is now [{{YEARS_SINCE_START}}] years since I started coding! I'm proud of my own achievement until this day, and I cannot wait to see what else this path will uncovers!",
         "image": "https://portfolio.hgphnm.com/assets/journey6.png"
       }
     ]
@@ -177,8 +164,8 @@
   "footer": {
     "mark": "Pnam",
     "handle": "@Freshebred",
-    "columns": {
-      "0": [
+    "columns": [
+      [
         [
           {
             "tag": "h1"
@@ -195,10 +182,7 @@
             "tag": "h4"
           },
           {
-            "style": [
-              "link",
-              "gray"
-            ]
+            "style": ["link", "gray"]
           },
           {
             "content": "@Freshebred"
@@ -215,10 +199,7 @@
             "tag": "h4"
           },
           {
-            "style": [
-              "link",
-              "gray"
-            ]
+            "style": ["link", "gray"]
           },
           {
             "content": "Email"
@@ -231,16 +212,13 @@
           }
         ]
       ],
-      "1": [
+      [
         [
           {
             "tag": "h4"
           },
           {
-            "style": [
-              "link",
-              "white"
-            ]
+            "style": ["link", "white"]
           },
           {
             "content": "My main domain"
@@ -257,10 +235,7 @@
             "tag": "h4"
           },
           {
-            "style": [
-              "link",
-              "white"
-            ]
+            "style": ["link", "white"]
           },
           {
             "content": "My hobby domain"
@@ -277,10 +252,7 @@
             "tag": "h4"
           },
           {
-            "style": [
-              "link",
-              "white"
-            ]
+            "style": ["link", "white"]
           },
           {
             "content": "My portfolio"
@@ -297,10 +269,7 @@
             "tag": "h4"
           },
           {
-            "style": [
-              "link",
-              "white"
-            ]
+            "style": ["link", "white"]
           },
           {
             "content": "My school projects"
@@ -317,10 +286,7 @@
             "tag": "h4"
           },
           {
-            "style": [
-              "link",
-              "white"
-            ]
+            "style": ["link", "white"]
           },
           {
             "content": "My social platform"
@@ -333,15 +299,13 @@
           }
         ]
       ],
-      "2": [
+      [
         [
           {
             "tag": "h4"
           },
           {
-            "style": [
-              "white"
-            ]
+            "style": ["white"]
           },
           {
             "content": "© 2025 hgphnm.com"
@@ -352,25 +316,23 @@
             "tag": "h4"
           },
           {
-            "style": [
-              "white"
-            ]
+            "style": ["white"]
           },
           {
             "content": "All rights reserved"
           }
         ]
       ]
-    },
+    ],
     "platforms": [
       {
         "name": "Facebook",
-        "url": "https://www.facebook.com/freshebred/",
+        "url": "https://www.facebook.com/hgphnm",
         "icon": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/2023_Facebook_icon.svg/250px-2023_Facebook_icon.svg.png"
       },
       {
         "name": "Instagram",
-        "url": "https://www.instagram.com/freshebred/",
+        "url": "https://www.instagram.com/freshebred.svg/",
         "icon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Instagram_logo_2022.svg/330px-Instagram_logo_2022.svg.png"
       },
       {
@@ -379,23 +341,12 @@
         "icon": "https://upload.wikimedia.org/wikipedia/commons/c/c2/GitHub_Invertocat_Logo.svg"
       },
       {
-        "name": "Apple Music",
-        "url": "https://music.apple.com/profile/freshebred",
-        "icon": "https://music.apple.com/assets/favicon/favicon-32.png"
-      },
-      {
         "name": "Discord",
         "url": "https://discord.com/users/986959868336410634",
         "icon": "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d80db9971f10a9757c99_Symbol.svg"
       }
     ],
-    "emails": [
-      "levonitech@gmail.com",
-      "freshebred@icloud.com",
-      "pnam@hgphnm.com",
-      "hello@freshebred.io.vn",
-      "sothisisanemailtoalongdomain@iheardhavingalongdomainislikereallycoolsoyeah.work"
-    ]
+    "emails": ["pnam@hgphnm.com"]
   },
   "assets": {
     "techIcons": {
@@ -415,8 +366,8 @@
       "socket.io": "https://upload.wikimedia.org/wikipedia/commons/9/96/Socket-io.svg",
       "json": "https://upload.wikimedia.org/wikipedia/commons/c/c9/JSON_vector_logo.svg",
       "framer": "https://framerusercontent.com/images/s8byoJvwTkn7Gm2jKWNdTPv9F8Q.svg?width=140&height=140",
-      "groq":"https://console.groq.com/favicon.ico"
+      "groq": "https://console.groq.com/favicon.ico",
+      "bredkey":"https://portfolio.hgphnm.com/assets/logo-cropped.png"
     }
-    
   }
 }
