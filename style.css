@@ -28,27 +28,6 @@ body {
     min-height: 100vh;
 }
 
-html.lenis,
-html.lenis body {
-    height: auto;
-}
-
-.lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-    overflow: hidden;
-}
-
-.lenis.lenis-scrolling iframe {
-    pointer-events: none;
-}
-
 /* Background & Ambient */
 #background-container {
     position: fixed;
@@ -71,7 +50,6 @@ html.lenis body {
 #blobs-container {
     position: absolute;
     inset: 0;
-    filter: blur(80px);
 }
 
 .blob {
@@ -80,13 +58,12 @@ html.lenis body {
     opacity: 0.4;
     animation: drift 20s infinite alternate ease-in-out;
     transition: translate 0.25s ease-out;
-    will-change: transform, translate;
 }
 
 .blob-1 {
     width: 400px;
     height: 400px;
-    background: #4a4a4a;
+    background: radial-gradient(circle, #4a4a4a, transparent 70%);
     top: 10%;
     left: 20%;
     animation-delay: 0s;
@@ -95,7 +72,7 @@ html.lenis body {
 .blob-2 {
     width: 300px;
     height: 300px;
-    background: #2a2a2a;
+    background: radial-gradient(circle, #2a2a2a, transparent 70%);
     bottom: 20%;
     right: 10%;
     animation-delay: -5s;
@@ -104,7 +81,7 @@ html.lenis body {
 .blob-3 {
     width: 250px;
     height: 250px;
-    background: #5a5a5a;
+    background: radial-gradient(circle, #5a5a5a, transparent 70%);
     top: 40%;
     left: 60%;
     animation-delay: -10s;
@@ -132,9 +109,7 @@ html.lenis body {
     z-index: 100;
     white-space: nowrap;
     /* Prevent wrapping */
-    background: rgba(10, 10, 10, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(17, 17, 17, 0.96);
     border: 1px solid var(--glass-border);
     border-radius: 50px;
     padding: 10px;
@@ -142,14 +117,13 @@ html.lenis body {
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    contain: layout paint;
     transition:
         transform 0.4s var(--ease-custom),
         width 0.4s var(--ease-custom),
         height 0.4s var(--ease-custom),
-        padding 0.4s var(--ease-custom),
         border-radius 0.4s var(--ease-custom),
-        border-color 0.3s ease,
-        box-shadow 0.3s ease;
+        border-color 0.3s ease;
 }
 
 #navbar.scaled {
@@ -167,7 +141,6 @@ html.lenis body {
 #navbar.scaled #nav-blob {
     transform: scale(1.1);
     opacity: 1;
-    filter: brightness(1.2);
 }
 
 #nav-list {
@@ -206,10 +179,11 @@ html.lenis body {
 
 #nav-blob {
     position: absolute;
+    inset: 0 auto auto 0;
     background: #ededed;
     border-radius: 40px;
     z-index: 1;
-    transition: transform 0.5s var(--ease-custom), width 0.5s var(--ease-custom), height 0.5s var(--ease-custom), top 0.5s var(--ease-custom), left 0.5s var(--ease-custom), opacity 0.25s ease;
+    transition: transform 0.5s var(--ease-custom), translate 0.5s var(--ease-custom), width 0.5s var(--ease-custom), opacity 0.25s ease;
     opacity: 0.9;
 }
 
@@ -236,15 +210,13 @@ html.lenis body {
     opacity: 0;
     pointer-events: none;
     transform: translateX(0) scale(0.9);
-    filter: blur(4px);
-    transition: transform 0.3s var(--ease-custom), opacity 0.25s ease, filter 0.25s ease;
+    transition: transform 0.3s var(--ease-custom), opacity 0.25s ease;
 }
 
 #navbar.mini:not(.expanded-hover) #nav-mini-text {
     opacity: 1;
     pointer-events: auto;
     transform: translateX(0) scale(1);
-    filter: blur(0);
 }
 
 /* Sections */
@@ -260,8 +232,7 @@ html.lenis body {
 .section-content {
     opacity: 0;
     transform: translateX(50px);
-    filter: blur(10px);
-    transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth), filter 0.8s var(--ease-smooth);
+    transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth);
 
     /* Layout fix */
     width: 100%;
@@ -274,13 +245,7 @@ html.lenis body {
 
 .section.active-view .section-content {
     opacity: 1;
-    transform: translateX(0);
-    filter: blur(0);
-}
-
-.section.active-view.transition-done .section-content {
     transform: none;
-    filter: none;
 }
 
 /* Hero */
@@ -335,6 +300,8 @@ html.lenis body {
 }
 
 .section-content.projects-wrapper {
+    opacity: 1;
+    transform: none;
     max-width: 100%;
     padding: 0;
     margin: 0;
@@ -361,12 +328,23 @@ html.lenis body {
 .project-bg {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center;
-    filter: blur(28px) saturate(1.2) brightness(0.45) contrast(0.92);
     transform: scale(1.08);
     z-index: 0;
-    transition: transform 0.7s ease, filter 0.5s ease;
+    transition: transform 0.7s ease;
+}
+
+.project-bg img,
+.t-image img,
+.contact-left img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.project-bg img {
+    opacity: 0.4;
 }
 
 .project-bg::after {
@@ -379,10 +357,6 @@ html.lenis body {
     pointer-events: none;
 }
 
-.project-card:hover .project-bg {
-    transform: scale(1.13);
-    filter: blur(24px) saturate(1.3) brightness(0.52) contrast(0.95);
-}
 
 .project-watermark {
     position: absolute;
@@ -438,7 +412,6 @@ html.lenis body {
     border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 5px 12px;
     border-radius: 20px;
-    backdrop-filter: blur(6px);
 }
 
 .project-index-slash {
@@ -553,7 +526,6 @@ html.lenis body {
     border-left: 3px solid rgba(255, 255, 255, 0.6);
     border-radius: 0 10px 10px 0;
     max-width: 540px;
-    backdrop-filter: blur(8px);
 }
 
 .feedback-quote {
@@ -588,12 +560,10 @@ html.lenis body {
     box-shadow:
         0 24px 60px rgba(0, 0, 0, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(12px);
     transition: transform 0.45s var(--ease-smooth), border-color 0.35s ease, box-shadow 0.45s ease;
 }
 
 .project-card:hover .project-showcase-frame {
-    transform: translateY(-6px);
     border-color: rgba(255, 255, 255, 0.32);
     box-shadow:
         0 32px 70px rgba(0, 0, 0, 0.7),
@@ -658,9 +628,6 @@ html.lenis body {
     transition: transform 0.6s var(--ease-smooth);
 }
 
-.project-card:hover .showcase-img {
-    transform: scale(1.04);
-}
 
 /* Bottom Corner Bar */
 .project-footer-bar {
@@ -675,7 +642,6 @@ html.lenis body {
 .tech-stack {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(8px);
     padding: 10px 20px;
     border-radius: 50px;
     display: flex;
@@ -693,15 +659,17 @@ html.lenis body {
 .project-cta {
     display: inline-flex;
     align-items: center;
+    width: fit-content;
+    justify-self: start;
     gap: 10px;
+    column-gap: 15px;
     padding: 10px 22px;
     border-radius: 50px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(8px);
     font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #fff;
     transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
@@ -717,9 +685,7 @@ html.lenis body {
     color: #000;
 }
 
-.project-card:hover .project-cta-arrow {
-    transform: translate(3px, -3px);
-}
+
 
 /* About & Timeline */
 /* About & Timeline */
@@ -767,7 +733,6 @@ html.lenis body {
 
 .skill-pill:hover {
     background: rgba(255, 255, 255, 0.1);
-    transform: translateY(-5px);
 }
 
 .timeline {
@@ -827,8 +792,7 @@ html.lenis body {
 .t-image {
     flex: 4;
     /* 80% */
-    background-size: cover;
-    background-position: center;
+    position: relative;
     transition: flex 0.5s var(--ease-custom);
     height: 100%;
     /* Ensure it fills container height */
@@ -895,7 +859,6 @@ html.lenis body {
     font-size: 1rem;
     line-height: 1.5;
     opacity: 0;
-    transform: translateY(10px);
     transition: opacity 0.4s ease 0.2s, transform 0.4s ease 0.2s;
     overflow-y: auto;
     /* Allow scroll if text is too long */
@@ -909,7 +872,6 @@ html.lenis body {
 .timeline-card.expanded .t-desc {
     display: block;
     opacity: 1;
-    transform: translateY(0);
 }
 
 @keyframes fadeIn {
@@ -1022,8 +984,6 @@ html.lenis body {
 
 .contact-left {
     flex: 73;
-    background-size: cover;
-    background-position: center;
     position: relative;
 }
 
@@ -1106,7 +1066,6 @@ html.lenis body {
 }
 
 .gcal-btn-wrapper .qxCTlb:hover {
-    transform: translateY(-2px);
     filter: brightness(1.1);
     box-shadow: 0 6px 20px rgba(3, 155, 229, 0.35);
 }
@@ -1169,7 +1128,6 @@ iframe[src*="calendar.google.com"] {
     background: #fff;
     color: #000;
     border-color: #fff;
-    transform: translateY(-2px);
 }
 
 .contact-portal-btn:hover .portal-btn-arrow {
@@ -1195,17 +1153,11 @@ iframe[src*="calendar.google.com"] {
     pointer-events: none;
     z-index: 90;
     opacity: 0;
-    transition: opacity 0.4s ease, filter 0.4s ease;
+    transition: opacity 0.4s ease;
 }
 
 #arrow-canvas.active {
     opacity: 1;
-    filter: blur(0px);
-}
-
-#arrow-canvas.dissolve {
-    opacity: 0;
-    filter: blur(10px);
 }
 
 /* Footer */
@@ -1302,14 +1254,17 @@ h4 {
     display: flex;
     justify-content: center;
     align-items: center;
+    visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s;
+    transition: opacity 0.3s, visibility 0s 0.3s;
 }
 
 #popup-overlay.active {
+    visibility: visible;
     opacity: 1;
     pointer-events: all;
+    transition-delay: 0s;
 }
 
 #popup-content {
@@ -1375,6 +1330,24 @@ h4 {
 /* Utilities */
 .hidden {
     display: none !important;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .blob {
+        animation: none;
+        transition: none;
+        translate: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #navbar,
+    #nav-list,
+    #nav-blob,
+    #nav-mini-text,
+    .section-content {
+        transition: none;
+    }
 }
 
 /* Responsive */

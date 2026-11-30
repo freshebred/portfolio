@@ -90,6 +90,15 @@
       "customer_name": "Undisclosed"
     },
     {
+      "title": "BredKey Identity Provider",
+      "fontStyle": "stretched",
+      "description": "An AI-native identity provider, supports OAuth2, OpenID Connect, and SAML 2.0, with intuitive user experience for both developers and end users.",
+      "image": "https://portfolio.hgphnm.com/assets/bredkey_banner_2.png",
+      "link": "https://bredkey.services.hgphnm.com",
+      "techStack": ["html", "css", "javascript", "sqlite", "nodejs", "bredkey"],
+      "maintained": true
+    },
+    {
       "title": "The portfolio",
       "fontStyle": "stretched",
       "description": "A portfolio. New and improved.",
@@ -238,23 +247,6 @@
             "style": ["link", "white"]
           },
           {
-            "content": "My hobby domain"
-          },
-          {
-            "action": {
-              "type": "url",
-              "content": "https://freshebred.io.vn"
-            }
-          }
-        ],
-        [
-          {
-            "tag": "h4"
-          },
-          {
-            "style": ["link", "white"]
-          },
-          {
             "content": "My portfolio"
           },
           {
@@ -272,12 +264,12 @@
             "style": ["link", "white"]
           },
           {
-            "content": "My school projects"
+            "content": "My infinite void"
           },
           {
             "action": {
               "type": "url",
-              "content": "https://project.hgphnm.com"
+              "content": "https://iheardhavingalongdomainislikereallycoolsoyeah.top"
             }
           }
         ],
@@ -289,12 +281,12 @@
             "style": ["link", "white"]
           },
           {
-            "content": "My social platform"
+            "content": "My services"
           },
           {
             "action": {
               "type": "url",
-              "content": "https://iheardhavingalongdomainislikereallycoolsoyeah.work"
+              "content": "https://services.hgphnm.com"
             }
           }
         ]
@@ -308,7 +300,7 @@
             "style": ["white"]
           },
           {
-            "content": "© 2025 hgphnm.com"
+            "content": "© 2026 hgphnm.com"
           }
         ],
         [

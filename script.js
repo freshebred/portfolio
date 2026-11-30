@@ -1,30 +1,21 @@
-// Initialize Lenis
-const lenis = new Lenis({
-    duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smooth: true,
-});
-
-function raf(time) {
-    lenis.raf(time);
-    requestAnimationFrame(raf);
-}
-requestAnimationFrame(raf);
-
 // Global State
 let contentData = null;
 let activeSection = 0;
-let isNavbarHovered = false;
-let isProgrammaticScroll = false;
-let programmaticScrollTimer = null;
-let leaveHoverTimer = null;
+const navbar = document.getElementById('navbar');
+const navList = document.getElementById('nav-list');
+const navBlob = document.getElementById('nav-blob');
+const miniText = document.getElementById('nav-mini-text');
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let navItems;
 let swipeTimer = null;
-let swipeCleanupTimer = null;
+let miniTextAnimation;
 
 // Fetch Content
 async function loadContent() {
     try {
-        const response = await fetch(`content.json?v=${Date.now()}`, { cache: 'no-store' });
+        const response = await fetch('content.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         contentData = await response.json();
         renderApp();
     } catch (error) {
@@ -34,6 +25,7 @@ async function loadContent() {
 
 // Render Application
 function renderApp() {
+    if (!contentData.navbar.length) navbar.classList.add('hidden');
     renderNavbar();
     renderHero();
     renderProjects();
@@ -41,6 +33,7 @@ function renderApp() {
     renderContact();
     renderFooter();
     initInteractions();
+    initBlobInteraction();
     initArrowAnimation();
     initSectionObserver();
 
@@ -60,34 +53,19 @@ function renderApp() {
 // --- Render Functions ---
 
 function renderNavbar() {
-    const navList = document.getElementById('nav-list');
-    const miniText = document.getElementById('nav-mini-text');
+    miniText.classList.remove('hidden');
+    miniText.textContent = contentData.navbar[0]?.sectionTitle ?? '';
 
-    if (miniText) {
-        miniText.classList.remove('hidden');
-        if (contentData.navbar[0]) {
-            miniText.textContent = contentData.navbar[0].sectionTitle;
-        }
-    }
-
-    contentData.navbar.forEach((item, index) => {
+    navItems = contentData.navbar.map((item) => {
         const li = document.createElement('li');
         li.className = 'nav-item';
         li.textContent = item.sectionTitle;
-        li.dataset.index = index;
-        li.dataset.target = item.id;
-        li.addEventListener('click', (e) => {
-            e.stopPropagation();
-            scrollToSection(item.id, index);
-        });
         navList.appendChild(li);
+        return li;
     });
 
-    // Initial active state
-    requestAnimationFrame(() => {
-        updateNavBlob(0);
-        syncNavbarSize();
-    });
+    updateNavBlob(0);
+    syncNavbarSize();
 }
 
 function renderHero() {
@@ -122,7 +100,7 @@ function renderProjects() {
         const indexNum = String(idx + 1).padStart(2, '0');
         const stackHtml = project.techStack.map(key => {
             const iconUrl = assets[key];
-            return iconUrl ? `<img src="${iconUrl}" alt="${key}" class="tech-icon" title="${key}">` : '';
+            return iconUrl ? `<img src="${iconUrl}" alt="${key}" class="tech-icon" title="${key}" loading="lazy" decoding="async">` : '';
         }).join('');
 
         let hostname = project.link;
@@ -150,7 +128,9 @@ function renderProjects() {
             : '';
 
         card.innerHTML = `
-            <div class="project-bg" style="background-image: url('${project.image}')"></div>
+            <div class="project-bg" aria-hidden="true">
+                <img src="${project.image}" alt="" loading="lazy" decoding="async">
+            </div>
             <div class="project-watermark" aria-hidden="true">${indexNum}</div>
             <div class="project-content">
                 <div class="project-header-top">
@@ -161,7 +141,16 @@ function renderProjects() {
                 </div>
 
                 <div class="project-main-grid">
+                <div class="project-footer-bar">
+                    <div class="tech-stack">${stackHtml}</div>
+
+                </div>
+                <div class="project-cta">
+                        <span>Explore    now</span>
+                        <span class="project-cta-arrow">↗</span>
+                    </div>
                     <div class="project-info-col">
+
                         <h2 class="project-title ${titleClass}">${project.title}</h2>
                         <div class="project-divider"></div>
                         <p class="project-desc">${project.description}</p>
@@ -177,19 +166,14 @@ function renderProjects() {
                                 <div class="showcase-domain">${hostname}</div>
                             </div>
                             <div class="showcase-img-wrap">
-                                <img src="${project.image}" alt="${project.title}" class="showcase-img" loading="lazy">
+                                <img src="${project.image}" alt="${project.title}" class="showcase-img" loading="lazy" decoding="async">
                             </div>
                         </div>
                     </div>
+
                 </div>
 
-                <div class="project-footer-bar">
-                    <div class="tech-stack">${stackHtml}</div>
-                    <div class="project-cta">
-                        <span>Explore Project</span>
-                        <span class="project-cta-arrow">↗</span>
-                    </div>
-                </div>
+
             </div>
         `;
 
@@ -225,7 +209,9 @@ function renderAbout() {
         <div class="timeline-item">
             <div class="t-date-marker">${item.date}</div>
             <div class="timeline-card" onclick="toggleTimeline(this)">
-                <div class="t-image" style="background-image: url('${item.image}')"></div>
+                <div class="t-image">
+                    <img src="${item.image}" alt="" loading="lazy" decoding="async">
+                </div>
                 <div class="t-content">
                     <h4 class="t-title">${item.title}</h4>
                     <p class="t-desc hidden">${item.description}</p>
@@ -254,7 +240,9 @@ function renderContact() {
     const data = contentData.contact;
 
     section.innerHTML = `
-        <div class="contact-left" style="background-image: url('${data.image}')"></div>
+        <div class="contact-left">
+            <img src="${data.image}" alt="" loading="lazy" decoding="async">
+        </div>
         <div class="contact-right">
             <div class="word-art">
                 <div class="wa-row-1">
@@ -290,27 +278,18 @@ function initGoogleCalendarButton() {
     if (!target) return;
 
     const loadBtn = () => {
-        if (window.calendar && window.calendar.schedulingButton) {
-            window.calendar.schedulingButton.load({
-                url: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0sqrVQkdefjddPW4JsV94OcER0yjaUYFRaF3lZZQmqqtBwZTrFmOvWEd12oFdV-5vY4dVxiLaz?gv=true',
-                color: '#039BE5',
-                label: 'Book an appointment',
-                target,
-            });
-            return true;
-        }
-        return false;
+        window.calendar?.schedulingButton?.load({
+            url: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0sqrVQkdefjddPW4JsV94OcER0yjaUYFRaF3lZZQmqqtBwZTrFmOvWEd12oFdV-5vY4dVxiLaz?gv=true',
+            color: '#039BE5',
+            label: 'Book an appointment',
+            target,
+        });
     };
 
-    if (!loadBtn()) {
-        window.addEventListener('load', loadBtn);
-        let attempts = 0;
-        const interval = setInterval(() => {
-            attempts++;
-            if (loadBtn() || attempts > 50) {
-                clearInterval(interval);
-            }
-        }, 100);
+    if (window.calendar?.schedulingButton) {
+        loadBtn();
+    } else {
+        document.getElementById('calendar-scheduling-script')?.addEventListener('load', loadBtn, { once: true });
     }
 }
 
@@ -414,285 +393,217 @@ function renderFooter() {
 
 // --- Interactions ---
 
-// Background Blob Mouse Interaction (uses CSS `translate` so it composes with `@keyframes drift` `transform`)
-window.addEventListener('mousemove', (e) => {
+function initBlobInteraction() {
     const blobs = document.querySelectorAll('.blob');
-    const x = e.clientX / window.innerWidth;
-    const y = e.clientY / window.innerHeight;
+    let pendingFrame;
+    let x;
+    let y;
 
-    blobs.forEach((blob, i) => {
-        const factor = (i + 1) * 20;
-        const offsetX = (x - 0.5) * factor;
-        const offsetY = (y - 0.5) * factor;
-        blob.style.translate = `${offsetX}px ${offsetY}px`;
-    });
-});
+    window.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse' || !finePointer.matches || reducedMotion.matches) return;
+
+        x = event.clientX / window.innerWidth - 0.5;
+        y = event.clientY / window.innerHeight - 0.5;
+        if (pendingFrame) return;
+
+        pendingFrame = requestAnimationFrame(() => {
+            pendingFrame = null;
+            blobs.forEach((blob, index) => {
+                const factor = (index + 1) * 20;
+                blob.style.translate = `${x * factor}px ${y * factor}px`;
+            });
+        });
+    }, { passive: true });
+}
+
+function isNavbarCollapsed() {
+    return navbar.classList.contains('mini') && !navbar.classList.contains('expanded-hover');
+}
 
 function syncNavbarSize() {
-    const navbar = document.getElementById('navbar');
-    const navList = document.getElementById('nav-list');
-    const miniText = document.getElementById('nav-mini-text');
-    if (!navbar || !navList || !miniText) return;
+    if (!navItems.length) return;
 
-    const isCollapsedMini = navbar.classList.contains('mini') && !navbar.classList.contains('expanded-hover');
-
-    if (isCollapsedMini) {
-        // Mini pill padding: 5px top/bottom (10px) + 15px left/right (30px) + 2px border
-        const targetW = Math.ceil(miniText.offsetWidth) + 32;
-        const targetH = Math.ceil(miniText.offsetHeight) + 12;
-        navbar.style.width = `${targetW}px`;
-        navbar.style.height = `${targetH}px`;
-    } else {
-        // Expanded pill padding: 10px top/bottom (20px) + 10px left/right (20px) + 2px border
-        const targetW = Math.ceil(navList.offsetWidth) + 22;
-        const targetH = Math.ceil(navList.offsetHeight) + 22;
-        navbar.style.width = `${targetW}px`;
-        navbar.style.height = `${targetH}px`;
-    }
+    const collapsed = isNavbarCollapsed();
+    const label = collapsed ? miniText : navList;
+    const width = label.offsetWidth + (collapsed ? 32 : 22);
+    const height = label.offsetHeight + (collapsed ? 12 : 22);
+    navbar.style.width = `${width}px`;
+    navbar.style.height = `${height}px`;
 }
 
-function clearMiniTextInlineStyles() {
-    const el = document.getElementById('nav-mini-text');
-    if (!el) return;
+function setMiniText(text) {
     clearTimeout(swipeTimer);
-    clearTimeout(swipeCleanupTimer);
-    el.style.transition = '';
-    el.style.transform = '';
-    el.style.opacity = '';
-    el.style.filter = '';
-}
-
-function scrollToSection(id, index) {
-    const el = document.getElementById(id);
-    if (el) {
-        isProgrammaticScroll = true;
-        clearTimeout(programmaticScrollTimer);
-        programmaticScrollTimer = setTimeout(() => {
-            isProgrammaticScroll = false;
-        }, 1250);
-
-        updateNavBlob(index);
-        animateNavbarClick();
-
-        const miniText = document.getElementById('nav-mini-text');
-        if (miniText && contentData.navbar[index]) {
-            clearMiniTextInlineStyles();
-            miniText.textContent = contentData.navbar[index].sectionTitle;
-        }
-
-        lenis.scrollTo(el, {
-            onComplete: () => {
-                isProgrammaticScroll = false;
-                clearTimeout(programmaticScrollTimer);
-            }
-        });
-
-        // Contract navbar on touch/coarse pointer devices after selecting a section
-        const navbar = document.getElementById('navbar');
-        if (navbar.classList.contains('mini') && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-            navbar.classList.remove('expanded-hover');
-            syncNavbarSize();
-        }
-    }
-}
-
-function animateNavbarClick() {
-    const nav = document.getElementById('navbar');
-    nav.classList.add('scaled');
-
-    setTimeout(() => {
-        nav.classList.remove('scaled');
-    }, 400);
+    miniTextAnimation?.cancel();
+    miniText.textContent = text;
 }
 
 function updateNavBlob(index) {
-    const navItems = document.querySelectorAll('.nav-item');
-    const blob = document.getElementById('nav-blob');
-    const navList = document.getElementById('nav-list');
-
-    if (!navItems[index] || !blob || !navList) return;
-
     const target = navItems[index];
+    if (!target) return;
 
-    // Update active class
-    navItems.forEach(item => item.classList.remove('active'));
+    navItems[activeSection]?.classList.remove('active');
     target.classList.add('active');
 
-    // Position using offset (blob is inside nav-list, sibling to nav-items)
-    const left = target.offsetLeft;
-    const top = target.offsetTop;
-    const width = target.offsetWidth;
-    const height = target.offsetHeight;
-
-    blob.style.width = `${width}px`;
-    blob.style.height = `${height}px`;
-    blob.style.left = `${left}px`;
-    blob.style.top = `${top}px`;
-
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = target;
+    navBlob.style.width = `${offsetWidth}px`;
+    navBlob.style.height = `${offsetHeight}px`;
+    navBlob.style.translate = `${offsetLeft}px ${offsetTop}px`;
     activeSection = index;
 }
 
-// Navbar Scroll Logic
 function initInteractions() {
-    const navbar = document.getElementById('navbar');
-    const miniText = document.getElementById('nav-mini-text');
+    const sections = contentData.navbar.map(({ id }) => document.getElementById(id));
+    const projects = document.getElementById('projects');
+    const cards = Array.from(projects.querySelectorAll('.project-card'));
+    const stickyProjects = window.matchMedia('(min-width: 1024px)');
+    let pendingFrame;
+    let pinnedCount = 0;
+    let scrollTimer;
+    let leaveHoverTimer;
+    let clickAnimationTimer;
 
-    const expandNavbar = () => {
+    const setExpanded = (expanded) => {
         clearTimeout(leaveHoverTimer);
-        if (navbar.classList.contains('mini') && !navbar.classList.contains('expanded-hover')) {
-            clearMiniTextInlineStyles();
-            navbar.classList.add('expanded-hover');
-            updateNavBlob(activeSection);
-            syncNavbarSize();
-        }
+        if (!navbar.classList.contains('mini') || navbar.classList.contains('expanded-hover') === expanded) return;
+
+        navbar.classList.toggle('expanded-hover', expanded);
+        setMiniText(contentData.navbar[activeSection].sectionTitle);
+        syncNavbarSize();
     };
 
-    const contractNavbar = () => {
-        clearTimeout(leaveHoverTimer);
-        if (navbar.classList.contains('mini') && navbar.classList.contains('expanded-hover')) {
-            clearMiniTextInlineStyles();
-            miniText.textContent = contentData.navbar[activeSection].sectionTitle;
-            navbar.classList.remove('expanded-hover');
-            syncNavbarSize();
-        }
-    };
+    function updateScroll() {
+        pendingFrame = null;
+        const center = window.innerHeight / 2;
+        const nextSection = !scrollTimer ? sections.findIndex((section) => {
+            if (!section) return false;
+            const { top, bottom } = section.getBoundingClientRect();
+            return top <= center && bottom > center;
+        }) : -1;
 
-    lenis.on('scroll', ({ scroll }) => {
-        if (scroll > 100) {
-            if (!navbar.classList.contains('mini')) {
-                clearMiniTextInlineStyles();
-                miniText.textContent = contentData.navbar[activeSection].sectionTitle;
-                navbar.classList.add('mini');
-                // If cursor is already inside navbar when crossing 100px, stay expanded until mouseleave
-                if (isNavbarHovered) {
-                    navbar.classList.add('expanded-hover');
-                }
-                syncNavbarSize();
-            }
-        } else {
-            if (navbar.classList.contains('mini')) {
-                clearMiniTextInlineStyles();
-                navbar.classList.remove('mini', 'expanded-hover');
-                updateNavBlob(activeSection);
-                syncNavbarSize();
+        let nextPinnedCount = 0;
+        if (stickyProjects.matches) {
+            const { top, bottom } = projects.getBoundingClientRect();
+            if (bottom <= 21) {
+                nextPinnedCount = cards.length;
+            } else if (top <= 21) {
+                nextPinnedCount = cards.findIndex((card) => card.getBoundingClientRect().top > 21);
+                if (nextPinnedCount === -1) nextPinnedCount = cards.length;
             }
         }
 
-        // Active section detection (skip intermediate overrides while click-scrolling)
-        if (!isProgrammaticScroll) {
-            const sections = document.querySelectorAll('.section');
-            const center = window.innerHeight / 2;
-            sections.forEach((sec, i) => {
-                const rect = sec.getBoundingClientRect();
-                if (rect.top <= center && rect.bottom >= center) {
-                    if (activeSection !== i) {
-                        activeSection = i;
-                        updateNavBlob(i);
-                        if (navbar.classList.contains('mini') && !navbar.classList.contains('expanded-hover')) {
-                            swipeMiniText(contentData.navbar[i].sectionTitle);
-                        } else {
-                            miniText.textContent = contentData.navbar[i].sectionTitle;
-                        }
-                    }
-                }
-            });
+        // Read scroll geometry before changing classes or sizing the navbar.
+        for (let index = Math.min(pinnedCount, nextPinnedCount); index < Math.max(pinnedCount, nextPinnedCount); index++) {
+            cards[index].classList.toggle('pinned', index < nextPinnedCount);
+        }
+        pinnedCount = nextPinnedCount;
+
+        if (!navItems.length) return;
+        const mini = window.scrollY > 100;
+        const modeChanged = navbar.classList.contains('mini') !== mini;
+        if (modeChanged) {
+            clearTimeout(leaveHoverTimer);
+            navbar.classList.toggle('mini', mini);
+            navbar.classList.toggle('expanded-hover', mini && finePointer.matches && navbar.matches(':hover'));
         }
 
-        // Pinned projects
-        const projectCards = document.querySelectorAll('.project-card');
-        projectCards.forEach(card => {
-            const rect = card.getBoundingClientRect();
-            if (rect.top <= 21) {
-                card.classList.add('pinned');
+        const sectionChanged = nextSection !== -1 && nextSection !== activeSection;
+        if (sectionChanged) updateNavBlob(nextSection);
+        if (sectionChanged || modeChanged) {
+            const label = contentData.navbar[activeSection].sectionTitle;
+            if (sectionChanged && !modeChanged && isNavbarCollapsed() && !reducedMotion.matches) {
+                swipeMiniText(label);
             } else {
-                card.classList.remove('pinned');
+                setMiniText(label);
+                syncNavbarSize();
             }
+        }
+    }
+
+    function scheduleScrollUpdate() {
+        if (!pendingFrame) pendingFrame = requestAnimationFrame(updateScroll);
+    }
+
+    function finishScroll() {
+        scrollTimer = null;
+        scheduleScrollUpdate();
+    }
+
+    window.addEventListener('scroll', () => {
+        if (scrollTimer) {
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(finishScroll, 150);
+        }
+        scheduleScrollUpdate();
+    }, { passive: true });
+    window.addEventListener('resize', scheduleScrollUpdate);
+    updateScroll();
+
+    navItems.forEach((item, index) => {
+        item.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const section = sections[index];
+            if (!section) return;
+
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(finishScroll, 250);
+
+            updateNavBlob(index);
+            setMiniText(contentData.navbar[index].sectionTitle);
+            if (!finePointer.matches) navbar.classList.remove('expanded-hover');
+            syncNavbarSize();
+
+            if (!reducedMotion.matches) {
+                navbar.classList.add('scaled');
+                clearTimeout(clickAnimationTimer);
+                clickAnimationTimer = setTimeout(() => navbar.classList.remove('scaled'), 400);
+            }
+            section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
         });
     });
 
-    // Mouse interactions (Desktop) with small leave debounce to prevent cubic-bezier edge dip flicker
     navbar.addEventListener('mouseenter', () => {
-        isNavbarHovered = true;
-        clearTimeout(leaveHoverTimer);
-        expandNavbar();
+        if (finePointer.matches) setExpanded(true);
     });
-
     navbar.addEventListener('mouseleave', () => {
-        isNavbarHovered = false;
+        if (!finePointer.matches) return;
         clearTimeout(leaveHoverTimer);
-        leaveHoverTimer = setTimeout(() => {
-            if (!isNavbarHovered) {
-                contractNavbar();
-            }
-        }, 80);
+        leaveHoverTimer = setTimeout(() => setExpanded(false), 80);
     });
-
-    // Click interaction (Mobile/Tablet)
-    navbar.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (navbar.classList.contains('mini') && !navbar.classList.contains('expanded-hover')) {
-            expandNavbar();
-        }
-    });
-
-    // Close when clicking outside
-    document.addEventListener('click', (e) => {
-        if (!navbar.contains(e.target)) {
-            isNavbarHovered = false;
-            contractNavbar();
-        }
+    navbar.addEventListener('click', () => setExpanded(true));
+    document.addEventListener('click', (event) => {
+        if (!navbar.contains(event.target)) setExpanded(false);
     });
 }
 
 function initSectionObserver() {
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            if (entry.isIntersecting && !entry.target.classList.contains('active-view')) {
+            if (entry.isIntersecting) {
                 entry.target.classList.add('active-view');
-                setTimeout(() => {
-                    entry.target.classList.add('transition-done');
-                }, 850);
+                observer.unobserve(entry.target);
             }
         });
     }, { threshold: 0.02 });
 
-    document.querySelectorAll('.section').forEach(sec => observer.observe(sec));
+    document.querySelectorAll('#hero, #about').forEach(section => observer.observe(section));
 }
 
-function swipeMiniText(newText) {
-    const el = document.getElementById('nav-mini-text');
-    if (!el) return;
-
+function swipeMiniText(text) {
     clearTimeout(swipeTimer);
-    clearTimeout(swipeCleanupTimer);
+    miniTextAnimation?.cancel();
+    miniTextAnimation = miniText.animate(
+        [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-20px)', opacity: 0 }],
+        { duration: 180, easing: 'ease-in', fill: 'forwards' }
+    );
 
-    // 1. Exit Active
-    el.style.transition = 'transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease';
-    el.style.transform = 'translateX(-20px)';
-    el.style.opacity = '0';
-    el.style.filter = 'blur(5px)';
-
-    // 2. Wait for exit transition (200ms)
     swipeTimer = setTimeout(() => {
-        // 3. Reset position instantly for entry & update pill width
-        el.style.transition = 'none';
-        el.style.transform = 'translateX(20px)';
-        el.textContent = newText;
+        setMiniText(text);
         syncNavbarSize();
-
-        // Force Reflow
-        void el.offsetWidth;
-
-        // 4. Enter New
-        el.style.transition = 'transform 0.3s cubic-bezier(.44,-0.08,0,1.38), opacity 0.25s ease, filter 0.25s ease';
-        el.style.transform = 'translateX(0)';
-        el.style.opacity = '1';
-        el.style.filter = 'blur(0)';
-
-        swipeCleanupTimer = setTimeout(() => {
-            clearMiniTextInlineStyles();
-        }, 320);
-    }, 200);
+        miniTextAnimation = miniText.animate(
+            [{ transform: 'translateX(20px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }],
+            { duration: 280, easing: 'cubic-bezier(.44,-0.08,0,1.38)' }
+        );
+    }, 180);
 }
 
 // Popups
@@ -831,78 +742,99 @@ function toggleTimeline(card) {
 // Arrow Animation (Curved arrow from cursor to @Freshebred when in Contact section)
 function initArrowAnimation() {
     const canvas = document.getElementById('arrow-canvas');
-    if (!canvas) return;
+    const contact = document.getElementById('contact');
+    const target = document.getElementById('footer-handle');
+    const container = document.querySelector('.arrow-container');
+    const popup = document.getElementById('popup-overlay');
+    if (!canvas || !target) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const resizeCanvas = () => {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    let pendingFrame;
+    let geometryChanged = true;
+    let targetRect;
+    let inContact = false;
+    let width;
+    let height;
+    let pixelRatio;
+    let mouseX;
+    let mouseY;
+    let currX;
+    let currY;
+    let usingPointer = false;
+    let touchReleaseTimer;
 
-    let hasPointerMoved = false;
-    let isTouchActive = false;
-    let touchReleaseTimer = null;
-    let mouseX = window.innerWidth * 0.75;
-    let mouseY = window.innerHeight * 0.5;
-    let currX = mouseX;
-    let currY = mouseY;
+    function scheduleDraw() {
+        if (!pendingFrame) pendingFrame = requestAnimationFrame(drawArrow);
+    }
 
-    window.addEventListener('mousemove', (e) => {
-        // Ignore synthetic mousemove events fired after touch taps on mobile
-        if (window.matchMedia && !window.matchMedia('(pointer: fine)').matches) return;
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        if (!hasPointerMoved) {
-            hasPointerMoved = true;
-            currX = mouseX;
-            currY = mouseY;
-        }
-    });
+    function updateGeometry() {
+        geometryChanged = true;
+        scheduleDraw();
+    }
 
-    window.addEventListener('touchmove', (e) => {
-        if (e.touches && e.touches.length > 0) {
-            isTouchActive = true;
-            mouseX = e.touches[0].clientX;
-            mouseY = e.touches[0].clientY;
-            clearTimeout(touchReleaseTimer);
+    window.addEventListener('scroll', updateGeometry, { passive: true });
+    window.addEventListener('resize', updateGeometry);
+    reducedMotion.addEventListener('change', updateGeometry);
+    new MutationObserver(updateGeometry).observe(popup, { attributes: true, attributeFilter: ['class'] });
+    const resizeObserver = new ResizeObserver(updateGeometry);
+    resizeObserver.observe(document.getElementById('app'));
+    resizeObserver.observe(contact);
+    resizeObserver.observe(document.getElementById('footer'));
+
+    window.addEventListener('pointermove', (event) => {
+        if (!inContact || (event.pointerType !== 'mouse' && event.pointerType !== 'touch')) return;
+
+        usingPointer = true;
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+        clearTimeout(touchReleaseTimer);
+        if (event.pointerType === 'touch') {
             touchReleaseTimer = setTimeout(() => {
-                isTouchActive = false;
+                usingPointer = false;
+                updateGeometry();
             }, 1200);
         }
+        scheduleDraw();
     }, { passive: true });
 
-    function drawArrowLoop() {
-        const contactSection = document.getElementById('contact');
-        const target = document.getElementById('footer-handle');
-        const popupOverlay = document.getElementById('popup-overlay');
+    function drawArrow() {
+        pendingFrame = null;
 
-        if (!contactSection || !target) {
-            requestAnimationFrame(drawArrowLoop);
-            return;
-        }
+        if (geometryChanged) {
+            geometryChanged = false;
+            inContact = !reducedMotion.matches && !popup.classList.contains('active')
+                && contact.getBoundingClientRect().top <= window.innerHeight * 0.65;
 
-        const contactRect = contactSection.getBoundingClientRect();
-        const targetRect = target.getBoundingClientRect();
-        const isPopupOpen = popupOverlay && popupOverlay.classList.contains('active');
+            if (!inContact) {
+                canvas.classList.remove('active');
+                clearTimeout(touchReleaseTimer);
+                usingPointer = false;
+                currX = currY = undefined;
+                return;
+            }
 
-        // Active when user has scrolled down to Contact Me (or Footer)
-        const isInContactSection = contactRect.top <= window.innerHeight * 0.65 && !isPopupOpen;
+            targetRect = target.getBoundingClientRect();
+            if (!usingPointer) {
+                const rect = container.getBoundingClientRect();
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
+            }
 
-        // On mobile (or before desktop mouse moves), anchor smoothly to .arrow-container unless finger is dragging
-        if (!hasPointerMoved && !isTouchActive) {
-            const container = document.querySelector('.arrow-container');
-            if (container) {
-                const cRect = container.getBoundingClientRect();
-                mouseX = cRect.left + cRect.width / 2;
-                mouseY = cRect.top + cRect.height / 2;
+            const nextRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+            if (width !== window.innerWidth || height !== window.innerHeight || pixelRatio !== nextRatio) {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                pixelRatio = nextRatio;
+                canvas.width = Math.round(width * pixelRatio);
+                canvas.height = Math.round(height * pixelRatio);
+                ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             }
         }
-        currX += (mouseX - currX) * 0.22;
-        currY += (mouseY - currY) * 0.22;
+
+        const moving = Math.hypot(mouseX - (currX ?? mouseX), mouseY - (currY ?? mouseY)) > 0.5;
+        currX = moving ? currX + (mouseX - currX) * 0.22 : mouseX;
+        currY = moving ? currY + (mouseY - currY) * 0.22 : mouseY;
 
         // Target center (@Freshebred link in footer)
         const rawTargetX = targetRect.left + targetRect.width / 2;
@@ -910,97 +842,90 @@ function initArrowAnimation() {
 
         const rawDist = Math.hypot(rawTargetX - currX, rawTargetY - currY);
 
-        if (isInContactSection && rawDist > 40) {
-            canvas.classList.add('active');
-            canvas.classList.remove('dissolve');
+        canvas.classList.toggle('active', rawDist > 40);
+
+        if (moving) scheduleDraw();
+        if (rawDist <= 40) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Determine visible endpoint (clamp to bottom of viewport if footer isn't scrolled into view yet)
+        let ex = rawTargetX;
+        let ey = rawTargetY;
+        const bottomMargin = 22;
+
+        if (rawTargetY > height - bottomMargin && currY < height - bottomMargin) {
+            const t = (height - bottomMargin - currY) / (rawTargetY - currY);
+            ex = currX + (rawTargetX - currX) * Math.max(0.1, Math.min(1, t));
+            ey = height - bottomMargin;
         } else {
-            canvas.classList.remove('active');
-            canvas.classList.add('dissolve');
+            // Stop just outside the @Freshebred element box so the arrowhead doesn't cover the text
+            const angleToTarget = Math.atan2(rawTargetY - currY, rawTargetX - currX);
+            const padX = (targetRect.width / 2) + 12;
+            const padY = (targetRect.height / 2) + 10;
+            const stopDist = Math.min(
+                rawDist * 0.35,
+                Math.hypot(Math.cos(angleToTarget) * padX, Math.sin(angleToTarget) * padY)
+            );
+            ex = rawTargetX - Math.cos(angleToTarget) * stopDist;
+            ey = rawTargetY - Math.sin(angleToTarget) * stopDist;
         }
 
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const fullDx = ex - currX;
+        const fullDy = ey - currY;
+        const fullDist = Math.hypot(fullDx, fullDy);
 
-        if (rawDist > 25) {
-            // Determine visible endpoint (clamp to bottom of viewport if footer isn't scrolled into view yet)
-            let ex = rawTargetX;
-            let ey = rawTargetY;
-            const bottomMargin = 22;
+        if (fullDist > 20) {
+            // Quadratic Bezier control point with smooth perpendicular curve
+            const mx = (currX + ex) / 2;
+            const my = (currY + ey) / 2;
+            const nx = -fullDy / fullDist;
+            const ny = fullDx / fullDist;
+            const curveOffset = Math.min(fullDist * 0.22, 130);
 
-            if (rawTargetY > window.innerHeight - bottomMargin && currY < window.innerHeight - bottomMargin) {
-                const t = (window.innerHeight - bottomMargin - currY) / (rawTargetY - currY);
-                ex = currX + (rawTargetX - currX) * Math.max(0.1, Math.min(1, t));
-                ey = window.innerHeight - bottomMargin;
-            } else {
-                // Stop just outside the @Freshebred element box so the arrowhead doesn't cover the text
-                const angleToTarget = Math.atan2(rawTargetY - currY, rawTargetX - currX);
-                const padX = (targetRect.width / 2) + 12;
-                const padY = (targetRect.height / 2) + 10;
-                const stopDist = Math.min(
-                    rawDist * 0.35,
-                    Math.hypot(Math.cos(angleToTarget) * padX, Math.sin(angleToTarget) * padY)
-                );
-                ex = rawTargetX - Math.cos(angleToTarget) * stopDist;
-                ey = rawTargetY - Math.sin(angleToTarget) * stopDist;
-            }
+            const cx = mx + nx * curveOffset;
+            const cy = my + ny * curveOffset;
 
-            const fullDx = ex - currX;
-            const fullDy = ey - currY;
-            const fullDist = Math.hypot(fullDx, fullDy);
+            // Offset start slightly away from the cursor tip along initial tangent
+            const startAngle = Math.atan2(cy - currY, cx - currX);
+            const startOffset = Math.min(18, fullDist * 0.2);
+            const sx = currX + Math.cos(startAngle) * startOffset;
+            const sy = currY + Math.sin(startAngle) * startOffset;
 
-            if (fullDist > 20) {
-                // Quadratic Bezier control point with smooth perpendicular curve
-                const mx = (currX + ex) / 2;
-                const my = (currY + ey) / 2;
-                const nx = -fullDy / fullDist;
-                const ny = fullDx / fullDist;
-                const curveOffset = Math.min(fullDist * 0.22, 130);
+            // Tangent angle at the end of quadratic Bezier (from control point to end point)
+            const endAngle = Math.atan2(ey - cy, ex - cx);
+            const headLength = 14;
+            const headSpread = Math.PI / 6.5;
 
-                const cx = mx + nx * curveOffset;
-                const cy = my + ny * curveOffset;
+            ctx.save();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
 
-                // Offset start slightly away from the cursor tip along initial tangent
-                const startAngle = Math.atan2(cy - currY, cx - currX);
-                const startOffset = Math.min(18, fullDist * 0.2);
-                const sx = currX + Math.cos(startAngle) * startOffset;
-                const sy = currY + Math.sin(startAngle) * startOffset;
+            // Curved shaft
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(cx, cy, ex, ey);
+            ctx.stroke();
 
-                // Tangent angle at the end of quadratic Bezier (from control point to end point)
-                const endAngle = Math.atan2(ey - cy, ex - cx);
-                const headLength = 14;
-                const headSpread = Math.PI / 6.5;
-
-                ctx.save();
-                ctx.strokeStyle = 'white';
-                ctx.lineWidth = 3;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-
-                // Curved shaft
-                ctx.beginPath();
-                ctx.moveTo(sx, sy);
-                ctx.quadraticCurveTo(cx, cy, ex, ey);
-                ctx.stroke();
-
-                // Arrowhead aligned with curve arrival tangent
-                ctx.beginPath();
-                ctx.moveTo(
-                    ex - headLength * Math.cos(endAngle - headSpread),
-                    ey - headLength * Math.sin(endAngle - headSpread)
-                );
-                ctx.lineTo(ex, ey);
-                ctx.lineTo(
-                    ex - headLength * Math.cos(endAngle + headSpread),
-                    ey - headLength * Math.sin(endAngle + headSpread)
-                );
-                ctx.stroke();
-                ctx.restore();
-            }
+            // Arrowhead aligned with curve arrival tangent
+            ctx.beginPath();
+            ctx.moveTo(
+                ex - headLength * Math.cos(endAngle - headSpread),
+                ey - headLength * Math.sin(endAngle - headSpread)
+            );
+            ctx.lineTo(ex, ey);
+            ctx.lineTo(
+                ex - headLength * Math.cos(endAngle + headSpread),
+                ey - headLength * Math.sin(endAngle + headSpread)
+            );
+            ctx.stroke();
+            ctx.restore();
         }
-
-        requestAnimationFrame(drawArrowLoop);
     }
 
-    requestAnimationFrame(drawArrowLoop);
+    updateGeometry();
 }
 
 // Start
