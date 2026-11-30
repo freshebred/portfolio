@@ -349,7 +349,7 @@
       "python": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg",
       "mongodb": "https://www.mongodb.com/assets/images/global/favicon.ico",
       "sql": "https://upload.wikimedia.org/wikipedia/commons/8/87/Sql_data_base_with_logo.png",
-      "sqlite": "https://upload.wikimedia.org/wikipedia/commons/3/38/SQLite370.svg",
+      "sqlite": "https://api.nuget.org/v3-flatcontainer/sqlite.redist/3.8.4.2/icon",
       "postgres": "https://upload.wikimedia.org/wikipedia/commons/2/29/Postgresql_elephant.svg",
       "nodejs": "https://nodejs.org/static/images/favicons/favicon.png",
       "discord": "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d80db9971f10a9757c99_Symbol.svg",
