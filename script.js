@@ -254,9 +254,8 @@ function renderContact() {
                 </div>
             </div>
             <div class="contact-actions">
-                <div class="gcal-btn-wrapper">
-                    <span id="gcal-scheduling-target"></span>
-                </div>
+                <a href="https://booking.services.hgphnm.com/freshebred?layout=column" target="_blank" rel="noopener" class="contact-booking-btn"
+                    onclick="if (window.TymeslotBooking) { event.preventDefault(); window.TymeslotBooking.open('freshebred', { layout: 'column' }); }">Book a Meeting</a>
                 <a href="https://myclientportal.top" target="_blank" rel="noopener noreferrer" class="contact-portal-btn">
                     <span>Go to MyClientPortal</span>
                     <span class="portal-btn-arrow">↗</span>
@@ -268,29 +267,8 @@ function renderContact() {
         </div>
     `;
 
-    initGoogleCalendarButton();
     setTimeout(resizeWordArt, 100);
     window.addEventListener('resize', resizeWordArt);
-}
-
-function initGoogleCalendarButton() {
-    const target = document.getElementById('gcal-scheduling-target');
-    if (!target) return;
-
-    const loadBtn = () => {
-        window.calendar?.schedulingButton?.load({
-            url: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0sqrVQkdefjddPW4JsV94OcER0yjaUYFRaF3lZZQmqqtBwZTrFmOvWEd12oFdV-5vY4dVxiLaz?gv=true',
-            color: '#039BE5',
-            label: 'Book an appointment',
-            target,
-        });
-    };
-
-    if (window.calendar?.schedulingButton) {
-        loadBtn();
-    } else {
-        document.getElementById('calendar-scheduling-script')?.addEventListener('load', loadBtn, { once: true });
-    }
 }
 
 function resizeWordArt() {

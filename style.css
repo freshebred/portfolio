@@ -1045,53 +1045,26 @@ body {
     z-index: 2;
 }
 
-.gcal-btn-wrapper {
-    display: flex;
-    width: 100%;
-}
-
-.gcal-btn-wrapper .qxCTlb {
-    width: 100%;
+.contact-booking-btn {
+    background: #0277bd;
+    color: #fff;
+    text-decoration: none;
     min-height: 44px;
-    padding: 12px 22px !important;
-    border-radius: 50px !important;
-    font-family: var(--font-body) !important;
-    font-size: 0.9rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.03em !important;
+    padding: 12px 22px;
+    border-radius: 50px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s ease, filter 0.3s ease, box-shadow 0.3s ease;
+    transition: filter 0.3s ease, box-shadow 0.3s ease;
 }
 
-.gcal-btn-wrapper .qxCTlb:hover {
+.contact-booking-btn:hover {
     filter: brightness(1.1);
     box-shadow: 0 6px 20px rgba(3, 155, 229, 0.35);
-}
-
-/* Google Calendar Popup Modal & Iframe Fixes */
-.hur54b {
-    background-color: rgba(0, 0, 0, 0.75) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index: 9999 !important;
-}
-
-.mmGMM,
-.hur54b iframe,
-iframe[src*="calendar.google.com"] {
-    background-color: #ffffff !important;
-    color-scheme: light !important;
-    border-radius: 12px !important;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6) !important;
-    opacity: 1 !important;
-}
-
-@media (max-width: 768px) {
-    .hur54b {
-        padding: 48px 16px 16px !important;
-    }
 }
 
 .contact-portal-btn {
