@@ -254,8 +254,14 @@ function renderContact() {
                 </div>
             </div>
             <div class="contact-actions">
-                <a href="https://booking.services.hgphnm.com/freshebred?layout=column" target="_blank" rel="noopener" class="contact-booking-btn"
-                    onclick="if (window.TymeslotBooking) { event.preventDefault(); window.TymeslotBooking.open('freshebred', { layout: 'column' }); }">Book a Meeting</a>
+                <div data-heyform-id="SOwfZoW3"
+                    data-heyform-type="modal"
+                    data-heyform-custom-url="https://form.services.hgphnm.com/form/SOwfZoW3"
+                    data-heyform-size="large"
+                    data-heyform-open-trigger="click">
+                    <button class="contact-questionnaire-btn" type="button" aria-haspopup="dialog"
+                        aria-controls="questionnaire-dialog">Open Project Questionnaire</button>
+                </div>
                 <a href="https://myclientportal.top" target="_blank" rel="noopener noreferrer" class="contact-portal-btn">
                     <span>Go to MyClientPortal</span>
                     <span class="portal-btn-arrow">↗</span>
@@ -267,36 +273,72 @@ function renderContact() {
         </div>
     `;
 
+    initQuestionnaire(section.querySelector('[data-heyform-id]'));
     setTimeout(resizeWordArt, 100);
     window.addEventListener('resize', resizeWordArt);
+}
+
+function initQuestionnaire(embed) {
+    const { heyformId, heyformCustomUrl } = embed.dataset;
+    const trigger = embed.querySelector('button');
+    const dialog = document.getElementById('questionnaire-dialog');
+
+    trigger.addEventListener('click', () => {
+        window.HeyForm?.openModal(heyformId);
+        const modal = document.getElementById(`heyform__modal-${heyformId}`);
+        if (!modal) {
+            window.location.assign(heyformCustomUrl);
+            return;
+        }
+
+        const closeButton = modal.querySelector('.heyform__close-button');
+        closeButton.setAttribute('aria-label', 'Close questionnaire');
+        closeButton.onclick = () => dialog.close();
+        modal.querySelector('iframe').title = dialog.getAttribute('aria-label');
+        if (dialog.moveBefore) {
+            dialog.moveBefore(modal, null);
+        } else {
+            dialog.append(modal);
+        }
+        dialog.showModal();
+        closeButton.focus();
+    });
+
+    dialog.addEventListener('close', () => {
+        window.HeyForm.closeModal(heyformId);
+        trigger.focus({ preventScroll: true });
+    });
+
+    // HeyForm scans for embeds when the library runs, so load it after rendering Contact.
+    // Embed library source and licenses: https://form.services.hgphnm.com/static/source.tar.gz
+    const script = document.createElement('script');
+    script.src = 'https://form.services.hgphnm.com/static/embed/0.0.8/index.umd.js';
+    document.body.append(script);
 }
 
 function resizeWordArt() {
     const con = document.querySelector('.wa-con');
     const tact = document.querySelector('.wa-tact');
     const me = document.querySelector('.wa-me');
-    const container = document.querySelector('.contact-right');
     const row1 = document.querySelector('.wa-row-1');
 
-    if (!con || !container || !row1) return;
+    if (!con || !tact || !me || !row1?.clientWidth) return;
 
-    const availableWidth = Math.min(container.clientWidth - 20, 800); // Safety margin
+    const availableWidth = row1.clientWidth;
+    const gap = 10;
 
     // Heuristic starting point
-    let baseScale = availableWidth / 12;
+    const baseScale = availableWidth / 12;
 
     con.style.fontSize = `${baseScale * 3.5}px`;
     tact.style.fontSize = `${baseScale * 1.5}px`;
     me.style.fontSize = `${baseScale * 1.7}px`;
-    row1.style.gap = '10px';
+    row1.style.gap = `${gap}px`;
 
-    // Measure actual rendered width to ensure fit
-    // We need a slight delay or force layout calc, but in synchronous execution offsetWidth works if DOM is attached
-    const totalWidth = con.offsetWidth + tact.offsetWidth + 10; // 10 is gap
+    const textWidth = con.getBoundingClientRect().width + tact.parentElement.getBoundingClientRect().width;
 
-    if (totalWidth > availableWidth) {
-        const ratio = availableWidth / totalWidth;
-        // Apply ratio to shrink to fit exactly
+    if (textWidth + gap > availableWidth) {
+        const ratio = (availableWidth - gap) / textWidth;
         con.style.fontSize = `${parseFloat(con.style.fontSize) * ratio}px`;
         tact.style.fontSize = `${parseFloat(tact.style.fontSize) * ratio}px`;
         me.style.fontSize = `${parseFloat(me.style.fontSize) * ratio}px`;

@@ -1045,26 +1045,58 @@ body {
     z-index: 2;
 }
 
-.contact-booking-btn {
-    background: #0277bd;
-    color: #fff;
-    text-decoration: none;
+.contact-questionnaire-btn {
+    width: 100%;
     min-height: 44px;
     padding: 12px 22px;
+    border: 0;
     border-radius: 50px;
+    background: #fff7ed;
+    color: #171717;
     font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 600;
     letter-spacing: 0.03em;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: filter 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    transition: background 0.3s ease;
 }
 
-.contact-booking-btn:hover {
-    filter: brightness(1.1);
-    box-shadow: 0 6px 20px rgba(3, 155, 229, 0.35);
+.contact-questionnaire-btn:hover {
+    background: #ffedd5;
+}
+
+.contact-questionnaire-btn:focus-visible,
+#questionnaire-dialog .heyform__close-button:focus-visible {
+    outline: 2px solid #fff7ed;
+    outline-offset: 2px;
+}
+
+#questionnaire-dialog {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: transparent;
+}
+
+#questionnaire-dialog .heyform__modal-large .heyform__iframe-container {
+    width: calc(100% - clamp(16px, 8vw, 80px));
+    height: calc(100% - 112px);
+    background: #fff;
+    color: #171717;
+}
+
+#questionnaire-dialog .heyform__close-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+
+html:has(#questionnaire-dialog[open]) {
+    overflow: hidden;
 }
 
 .contact-portal-btn {
@@ -1318,7 +1350,8 @@ h4 {
     #nav-list,
     #nav-blob,
     #nav-mini-text,
-    .section-content {
+    .section-content,
+    .contact-questionnaire-btn {
         transition: none;
     }
 }
